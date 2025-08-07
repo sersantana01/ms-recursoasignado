@@ -1,0 +1,140 @@
+plugins {
+	id 'org.springframework.boot' version '2.1.8.RELEASE'
+	id 'io.spring.dependency-management' version '1.0.8.RELEASE'
+	id 'java'
+	id 'org.sonarqube' version '3.0'
+	id 'jacoco'
+	id 'org.ajoberstar.grgit' version '1.5.0'
+}
+
+apply plugin: "jacoco" 
+apply plugin: "eclipse"
+
+group = 'com.promad'
+version = '0.0.1'
+sourceCompatibility = '1.8'
+
+sonarqube {
+    properties {
+        property 'sonar.host.url', 'http://172.16.2.40:9000'
+    }
+}
+
+
+
+configurations {
+	developmentOnly
+	runtimeClasspath {
+		extendsFrom developmentOnly
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+ext {
+		// Open the Git repository in the current directory.
+    git = org.ajoberstar.grgit.Grgit.open(file('.'))
+    // Get commit id of HEAD.
+    gitRevision = git.head().id
+    gitMessage = git.head().fullMessage
+    // Get abbreviated commit Id of HEAD
+    gitAbbRevision = git.head().abbreviatedId
+    gitAll = git.head()
+    gitPerson= git.head().author
+    gitAuthor= git.head().author.name
+    gitEmail= git.head().author.email
+    gitBranch= git.branch.getCurrent().fullName
+    gitTime= git.head().getDate() 
+    
+	set('springCloudVersion', "Greenwich.SR3")
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	
+		implementation 'org.springframework.boot:spring-boot-starter-actuator' 
+	  compile('com.google.code.gson:gson:2.6.2')
+	runtimeOnly 'org.springframework.boot:spring-boot-devtools'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	
+	compile group: 'org.json', name: 'json', version: '20180813'
+	
+	compile group: 'io.springfox', name: 'springfox-swagger2', version: '2.8.0'
+	compile group: 'io.springfox', name: 'springfox-swagger-ui', version: '2.8.0' 
+	
+	implementation 'org.springframework.boot:spring-boot-starter-webflux'
+	 compile 'org.projectreactor:reactor-spring:1.0.1.RELEASE'
+	 
+	compile 'org.ajoberstar:grgit:1.5.0' 
+	 
+	 ////////////////////////////// LBG ///////////////////////////////////////
+	//compile group: 'org.springframework.cloud', name: 'spring-cloud-starter-feign', version: '1.4.6.RELEASE'
+	compile group: 'com.google.code.gson', name: 'gson', version: '2.7'
+
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+	}
+}
+ 
+jacocoTestCoverageVerification {
+	 
+     violationRules {
+          rule {
+               element = 'CLASS'
+               excludes  = ['com.promad.recursoasignado.MsRecursoasignadoApplication']
+               limit {
+                   counter = 'LINE'
+                    value='TOTALCOUNT'
+                    maximum  =400.03
+               }
+          } 
+     } 
+}  
+
+
+task getVersions(dependsOn: processResources) {
+   // doFirst { 
+    doLast {
+    
+    try{
+    	def separator = System.getProperty('line.separator')
+    	/*
+	 	println 'HEYYY'
+	 	println "${gitAll}"
+	 	println "${gitPerson}"
+	 	println "${gitAuthor}"
+	 	println "${gitBranch}"
+	 	println "${gitEmail}"
+	 	println "${gitMessage}"*/
+        def version = project.version.toString()
+        /* boolean success = new File("$buildDir/resources/main/version.properties").delete()
+        def file = new File("$buildDir/resources/main/version.properties")*/ 
+        boolean success = new File("src/main/resources/gitinfo.properties").delete()
+        def file = new File("src/main/resources/gitinfo.properties")
+    	// file << "project.version=${moduleVersion}$separator"
+        file << "git.version=${gitRevision}$separator"
+        file << "git.abbreviated.version=${gitAbbRevision}$separator"
+        // file << "git.gitAll=${gitAll}$separator"
+        file << "git.author=${gitAuthor}$separator"
+        file << "git.branch=${gitBranch}$separator"
+        file << "git.email=${gitEmail}$separator" 
+        file << "git.message=${gitMessage}$separator"
+        file << "git.time=${gitTime}$separator" 
+         
+        }catch(Exception e) {
+            println("No se pudo generar gitinfo.properties |  ${e} " )
+        }
+    }
+}
+
+assemble.dependsOn getVersions
+
+classes {
+    dependsOn getVersions
+}
+

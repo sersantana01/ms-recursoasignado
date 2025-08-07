@@ -1,0 +1,37 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: vs-recurso-prestado
+spec:
+  hosts:
+  - "*"
+  gateways:
+  -  {{ing-gw}}
+  http:
+  - match:
+    - uri:
+        prefix: /api/recursoPrestado/pedirUnRecursoPrestado-obtener
+    - uri:
+        prefix: /api/recursoPrestado/pedirUnRecursoPrestado-insertar
+    - uri:
+        prefix: /api/recursoPrestado/pedirUnRecursoPrestado-eliminar
+    route:
+    - destination:
+        host: recurso-asignado
+        port:
+          number: 80
+    corsPolicy:
+       allowOrigin: 
+       - "*"
+       allowMethods:
+       - POST
+       - GET
+       - OPTIONS
+       - PUT
+       - DELETE
+       allowCredentials: false
+       allowHeaders:
+       - "*"
+       exposeHeaders:
+       - x-custom-header
+       maxAge: 300s

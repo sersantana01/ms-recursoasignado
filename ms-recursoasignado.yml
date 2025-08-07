@@ -1,0 +1,107 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: recursoasignado-config
+data:
+  SERVER_PORT: '80'
+  URL_MICRO_MSDATAQ: 'http://data-q/solicitarDatosDataSO'
+  URL_MICRO_MSDATACQ: 'http://data-cq/operacionData'
+  URL_MICRO_INTEROPERABILIDAD: 'http://interoperabilidad'
+  URL_WEBSOCKET_MOVRECURSO: 'http://rediswebsocket/api/ws/movimientoRecursoCAD'
+  URL_MICRO_MENSAJERIA: 'http://mensajeria/'
+  URL_MICRO_MSDATACQBODY: 'http://data-cq/operacionBody'
+  URL_MICRO_MSDATAQBODY: 'http://data-q/solicitarDatosBody'
+  URL_SIGAZPS: 'http://{{SIGA_URL}}:{{PORT_ZP}}/SIGAService.svc/GetPatrolAreasByCoordinates'
+  URL_WEBSOCKET_DESCEVENTO: 'http://rediswebsocket/api/ws/despachoEventosCAD'
+  URL_MICRO_MSDATACQORDS: 'http://data-cq/operacionORDS'
+  URL_CAD_ESTATUSUNIDAD: 'http://app-dev.promad.com.mx:48099/api/cad/estatus/unidad'
+  URL_LLAMADAREAL: 'http://llamadareal/api/llamadaReal/saveEvento'
+  
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: recurso-asignado
+  labels:
+    app: recurso-asignado
+    service: recurso-asignado
+spec:
+  ports:
+  - port: 80
+    name: http
+  selector:
+    app: recurso-asignado
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: recurso-asignado
+  labels:
+    account: recurso-asignado
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recurso-asignado
+  labels:
+    app: recurso-asignado
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: recurso-asignado
+  template:
+    metadata:
+      labels:
+        app: recurso-asignado
+    spec:
+      tolerations:
+      - key: "node.kubernetes.io/unreachable"
+        operator: "Exists"
+        effect: "NoExecute"
+        tolerationSeconds: 0
+      - key: "node.kubernetes.io/not-ready"
+        operator: "Exists"
+        effect: "NoExecute"
+        tolerationSeconds: 0
+      serviceAccountName: recurso-asignado
+      containers:
+      - name: recurso-asignado
+        image: 145302073225.dkr.ecr.us-west-1.amazonaws.com/ms_recurso_asignado:{{BUILD_NUMBER}}
+        ports:
+        - containerPort: 80
+        imagePullPolicy: Always
+        envFrom:
+        - configMapRef:
+            name: recursoasignado-config
+        resources:
+          requests:
+           memory: 532Mi
+           cpu: "0.2"
+          limits:
+           memory: 1G
+           cpu: "0.3"
+        #livenessProbe:
+        #  httpGet:
+        #    scheme: HTTP
+        #    path: /actuator/info
+        #    port: 80
+        #  initialDelaySeconds: 10
+        #  periodSeconds: 10
+        #  timeoutSeconds: 2
+        #  failureThreshold: 20
+        #  successThreshold: 1
+        #readinessProbe:
+        #  httpGet:
+        #    scheme: HTTP
+        #    path: /actuator/health
+        #    port: 80
+        #  initialDelaySeconds: 10
+        #  periodSeconds: 10
+        #  timeoutSeconds: 2
+        #  failureThreshold: 3
+        #  successThreshold: 1
+      imagePullSecrets:
+      - name: awsrepo
+          

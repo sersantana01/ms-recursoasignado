@@ -1,0 +1,201 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: vs-recurso-asignado
+spec:
+  hosts:
+  - "*"
+  gateways:
+  -  {{ing-gw}}
+  http:
+  - match:    
+    - uri:
+        prefix: /api/recursosAsignadosAcciones/llegadaEventoRecursoEvento
+    - uri:
+        prefix: /api/recursosAsignadosAcciones/getInfoRecurso
+    - uri:
+        prefix: /api/recursosAsignadosAcciones/setSiguienteEstatus
+    - uri:
+        prefix: /api/recursosAsignadosAcciones/llegadaAInstitucion
+    - uri:
+        prefix: /api/recursosAsignadosCierraEvento/cerrarEvento
+    - uri:
+        prefix: /api/recursosAsignados/getTiposMov
+    - uri:
+        prefix: /api/recursosAsignados/saveRecursoAsignadoCaminoEvento
+    - uri:
+        prefix: /api/recursosAsignados/agregarEstatusRecurso
+    - uri:
+        prefix: /api/recursosAsignados/salidaRecursoPuntoFijo
+    - uri:
+        prefix: /api/recursosAsignados/getInstitucionesDespacho
+    - uri:
+        prefix: /api/recursosAsignados/getInstitucionesParaDetenidosLesionados
+    - uri:
+        prefix: /api/recursosAsignados/getRecursosInstDespacho
+    - uri:
+        prefix: /api/recursosAsignados/getRecursosByZp
+    - uri:
+        prefix: /api/recursosAsignados/descripcionUnidadEnEvento
+    - uri:
+        prefix: /api/recursosAsignados/descripcionUnidad
+    - uri:
+        prefix: /api/recursosAsignados/descripcionEstatusRecurso
+    - uri:
+        prefix: /api/recursosAsignadosInactivo/setInactivoRecurso
+    - uri:
+        prefix: /api/recursosAsignadosInactivo/catActividadInactivo
+    - uri:
+        prefix: /api/recursosAsignadosInactivo/inactivoTemporamente-actualizar
+    - uri:
+        prefix: /api/recursosAsignadosLiberarAntes/liberarRecursoAntesDeLlegar
+    - uri:
+        prefix: /api/recursosAsignadosReporte/saveReporteRecurso
+    - uri:
+        prefix: /api/recursoasignado/version
+    - uri:
+        prefix: /api/recursosAsignadosRegresoZp/entradaRecursoRegresaZp
+    - uri:
+        prefix: /api/recursosAsignadosRegresoZp/salidaRecusroRegresaZp
+    - uri:
+        prefix: /api/recursosAsignadosResumen/obtenerBitacoraRecurso
+    - uri:
+        prefix: /api/recursosAsignadosResumen/obtenerDetalleMovimiento
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/saveDetenidosEvento
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/saveLesionadosEvento
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/saveMuertosEvento
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/quitaDetenidosEvento
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/quitaLesionadosEvento
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/quitaMuertoEvento
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/retiroRecursoEvento
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/saveDetenidosDetalle
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/saveLesionadosDetalle
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/saveMuertoDetalle
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/deleteLesionadosDetenidosDetalle
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/getListaDetenidos
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/getListaLesionados
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/getListaMuertos
+    - uri:
+        prefix: >-
+          /api/recursosAsignadosRetiro/getListaDetenidosLesionadosDeTodosRecursos
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/getCatTiposRazonamiento
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/getCatTiposAtencionLesionado
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/getCatTiposPaciente
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/getCatTiposLesionado
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/getCatTiposInvolucrado
+    - uri:
+        prefix: >-
+          /api/recursosAsignadosRetiroInstitucion/insertRazonamientoInstitucion
+    - uri:
+        prefix: /api/recursosAsignadosRetiroInstitucion/getResumenRazonamientos
+    - uri:
+        prefix: /api/recursosAsignadosRevision/getMotivosRevision
+    - uri:
+        prefix: /api/recursosAsignadosRevision/saveRevisionRecurso
+    - uri:
+        prefix: /api/recursosAsignadosRevision/getRevisionRecurso
+    - uri:
+        prefix: /api/recursosAsignadosRevision/cerrarRevisionRecurso
+    - uri:
+        prefix: >-
+          /api/recursosAsignadosTransferenciaPersonas/reasignaDetenidosLesionados
+    - uri:
+        prefix: >-
+          /api/recursosAsignadosTransferenciaPersonas/transfiereDetenidosLesionados
+    - uri:
+        prefix: /api/liberarRecursoPF/movimientoEnInstitucion
+    - uri:
+        prefix: /api/combinarIncidente/combinarIncidente-insertar
+    - uri:
+        prefix: /api/incidenteNoAtendidos/getContadoresEventos 
+    - uri:
+        prefix: /api/incidenteNoAtendidos/contadorEventoEstatus-obtener
+    - uri:
+        prefix: /api/liberarRecursoPF/liberarRecursoPuntoFijo
+    - uri:
+        prefix: /api/entradaSalidaInstituciones/entradaSalidaInstituciones-obtener
+    - uri:
+        prefix: /api/entradaSalidaInstituciones/entradaSalidaInstituciones-actualizar   
+    - uri:
+        prefix: /api/entradaSalidaInstituciones/actualizarRecursoEstatusTraslado      
+    - uri:
+        prefix: /api/entradaSalidaInstituciones/actualizarRecursoEstatusTraslados 
+    - uri:
+        prefix: /api/recursoRevision/getInfoRecurso 
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/getCatRolPersona
+    - uri:
+        prefix: /api/recursosAsignadosRetiro/getCatEstatusDetenidoLesionado
+    - uri:
+        prefix: /api/incidenteNoAtendidos/incidenteNoAtendido-actualizar
+    - uri:
+        prefix: /api/monitoreoAsignacionIncidente/monitoreoAsignacionIncidente-obtener
+    - uri:
+        prefix: /api/cierreGlobal/getCierreGlobal
+    - uri:
+        prefix: /api/cierreGlobal/updateCierreGlobal
+    - uri:
+        prefix: /api/activarDesactivarRecurso/obtenerInstituciones
+    - uri:
+        prefix: /api/activarDesactivarRecurso/obtenerGrupoRecurso
+    - uri:
+        prefix: /api/activarDesactivarRecurso/obtenerZps
+    - uri:
+        prefix: /api/activarDesactivarRecurso/obtenerZpRecurso
+    - uri:
+        prefix: /api/activarDesactivarRecurso/obtenerRecursosInactivos
+    - uri:
+        prefix: /api/activarDesactivarRecurso/obtenerRecursosActivos
+    - uri:
+        prefix: /api/llamadaronda/llamadaDeRonda-insertar
+    - uri:
+        prefix: /api/llamadaronda/obtenerRecursosDisponiblesInstitucion
+    - uri: 
+        prefix: /api/activarDesactivarRecurso/desactivarRecurso
+    - uri: 
+        prefix: /api/ms-recursoasignado/getGit
+    - uri: 
+        prefix: /api/salidaSanitizacion/recursoSalidaSanitizacion
+
+        
+    route:
+    - destination:
+        host: recurso-asignado
+        port:
+          number: 80
+    corsPolicy:
+       allowOrigin: 
+       - "*"
+       allowMethods:
+       - POST
+       - GET
+       - OPTIONS
+       - PUT
+       - DELETE
+       allowCredentials: false
+       allowHeaders:
+       - "*"
+       exposeHeaders:
+       - x-custom-header
+       maxAge: 300s
+
+       
